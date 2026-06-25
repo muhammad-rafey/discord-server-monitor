@@ -1,0 +1,6 @@
+# Local runtime config — holds the Discord webhook secret. NEVER commit this.
+config.env
+
+# Runtime artifacts
+*.log
+*.lock

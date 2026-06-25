@@ -1,0 +1,29 @@
+[Unit]
+Description=Server health watchdog with Discord alerts
+Documentation=file:/opt/server-monitor/README.md
+After=network-online.target
+Wants=network-online.target
+# Never stop retrying — keep the watchdog alive even through repeated crashes.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# Best-effort wait for outbound HTTPS so the boot-time notice isn't lost to a
+# slow-DNS window. Always exits 0, so an offline host still starts the watchdog.
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do curl -fsS --max-time 3 -o /dev/null https://discord.com/api/v10/gateway 2>/dev/null && exit 0; sleep 2; done; exit 0'
+ExecStart=/opt/server-monitor/monitor.sh run
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+Nice=10
+# Override the config location if you keep it elsewhere:
+# Environment=MONITOR_CONFIG=/etc/server-monitor/config.env
+
+# Light hardening (relax if your temperature source needs more access).
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
